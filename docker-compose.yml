@@ -1,0 +1,50 @@
+name: payroll-mssql
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Payr0ll!Dev2019}
+      MSSQL_PID: Developer
+    ports:
+      - "${DB_PORT:-1433}:1433"
+    volumes:
+      - mssqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  # Applies database/scripts/*.sql (schema, procedures, seed data) with sqlcmd
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    entrypoint: ["/bin/bash", "/database/init/run-scripts.sh"]
+    environment:
+      DB_HOST: db
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Payr0ll!Dev2019}
+    volumes:
+      - ./database:/database:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_USER: sa
+      DB_PASSWORD: ${MSSQL_SA_PASSWORD:-Payr0ll!Dev2019}
+      DB_NAME: PayrollDB
+      SESSION_SECRET: ${SESSION_SECRET:-dev-session-secret}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+
+volumes:
+  mssqldata:
