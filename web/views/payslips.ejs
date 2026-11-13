@@ -1,0 +1,19 @@
+<%- include('partials/header') %>
+<h1>My payslips</h1>
+<table id="payslips-table">
+  <thead><tr><th>Period</th><th>Pay date</th><th>Status</th><th class="num">Gross</th><th class="num">Net</th><th></th></tr></thead>
+  <tbody>
+    <% if (!rows.length) { %><tr><td colspan="6" class="muted">No payslips yet.</td></tr><% } %>
+    <% rows.forEach(function (p) { %>
+      <tr>
+        <td><%= fmt.date(p.PeriodStart) %> - <%= fmt.date(p.PeriodEnd) %></td>
+        <td><%= fmt.date(p.PayDate) %></td>
+        <td><span class="badge <%= p.PayRunStatus.toLowerCase() %>"><%= p.PayRunStatus %></span></td>
+        <td class="num"><%= fmt.money(p.Gross) %></td>
+        <td class="num"><%= fmt.money(p.Net) %></td>
+        <td><a href="/payslips/<%= p.PayslipId %>">View</a></td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+<%- include('partials/footer') %>

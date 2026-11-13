@@ -1,0 +1,72 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <h1><%= e.FullName %> <span class="badge <%= e.IsActive ? 'active' : 'inactive' %>"><%= e.IsActive ? 'Active' : 'Inactive' %></span></h1>
+  <% if (user.role === 'Admin') { %>
+  <div class="actions">
+    <a class="button secondary" href="/employees/<%= e.EmployeeId %>/edit">Edit</a>
+    <% if (e.IsActive) { %>
+      <form method="post" action="/employees/<%= e.EmployeeId %>/deactivate" data-confirm="Deactivate <%= e.FullName %>? Their login will be disabled.">
+        <button type="submit" class="danger" id="deactivate">Deactivate</button>
+      </form>
+    <% } else { %>
+      <form method="post" action="/employees/<%= e.EmployeeId %>/reactivate"><button type="submit">Reactivate</button></form>
+    <% } %>
+  </div>
+  <% } %>
+</div>
+
+<section class="panel">
+  <h2>Profile</h2>
+  <dl class="details">
+    <dt>Employee no.</dt><dd><%= e.EmployeeNo %></dd>
+    <dt>Email</dt><dd><%= e.Email %></dd>
+    <dt>Phone</dt><dd><%= e.Phone %></dd>
+    <dt>Department</dt><dd><%= e.DepartmentName %></dd>
+    <dt>Job title</dt><dd><%= e.JobTitle %></dd>
+    <dt>Employment</dt><dd><%= fmt.employmentType(e.EmploymentType) %>, <%= e.EmploymentType === 'H' ? fmt.money(e.HourlyRate) + ' per hour' : fmt.money(e.AnnualSalary) + ' per year' %></dd>
+    <dt>Hire date</dt><dd><%= fmt.date(e.HireDate) %></dd>
+    <% if (e.TerminationDate) { %><dt>Termination date</dt><dd><%= fmt.date(e.TerminationDate) %></dd><% } %>
+    <dt>Pension</dt><dd><%= e.PensionOptIn ? 'Opted in' : 'Not enrolled' %></dd>
+    <dt>Deductions</dt><dd><%= deductions.length ? deductions.map(function (d) { return d.Name + ' ' + fmt.money(d.Amount); }).join(', ') : 'None' %></dd>
+  </dl>
+</section>
+
+<section class="panel">
+  <h2>Salary history</h2>
+  <table id="salary-history">
+    <thead><tr><th>Effective</th><th class="num">Pay</th><th>Reason</th><th>By</th></tr></thead>
+    <tbody>
+      <% history.forEach(function (h) { %>
+        <tr><td><%= fmt.date(h.EffectiveDate) %></td>
+            <td class="num"><%= h.HourlyRate != null ? fmt.money(h.HourlyRate) + '/h' : fmt.money(h.AnnualSalary) + '/yr' %></td>
+            <td><%= h.Reason %></td><td><%= h.CreatedBy %></td></tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% if (user.role === 'Admin' && e.IsActive) { %>
+  <h3>Add raise</h3>
+  <form method="post" action="/employees/<%= e.EmployeeId %>/salary" class="toolbar">
+    <label>Effective date <input type="date" name="effectiveDate" required></label>
+    <label><%= e.EmploymentType === 'H' ? 'New hourly rate' : 'New annual salary' %> <input type="number" name="amount" step="0.01" min="0.01" required></label>
+    <label>Reason <input name="reason" maxlength="200"></label>
+    <button type="submit">Add</button>
+  </form>
+  <% } %>
+</section>
+
+<section class="panel">
+  <h2>Payslips</h2>
+  <table id="employee-payslips">
+    <thead><tr><th>Period</th><th>Pay date</th><th>Status</th><th class="num">Gross</th><th class="num">Net</th><th></th></tr></thead>
+    <tbody>
+      <% if (!payslips.length) { %><tr><td colspan="6" class="muted">No payslips yet.</td></tr><% } %>
+      <% payslips.forEach(function (p) { %>
+        <tr><td><%= fmt.date(p.PeriodStart) %> - <%= fmt.date(p.PeriodEnd) %></td><td><%= fmt.date(p.PayDate) %></td>
+            <td><span class="badge <%= p.PayRunStatus.toLowerCase() %>"><%= p.PayRunStatus %></span></td>
+            <td class="num"><%= fmt.money(p.Gross) %></td><td class="num"><%= fmt.money(p.Net) %></td>
+            <td><a href="/payslips/<%= p.PayslipId %>">View</a></td></tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+<%- include('../partials/footer') %>

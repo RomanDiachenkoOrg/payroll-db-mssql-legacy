@@ -1,0 +1,32 @@
+<%- include('partials/header') %>
+<article class="panel payslip" id="payslip">
+  <div class="page-header">
+    <h1>Payslip</h1>
+    <div class="actions no-print">
+      <a class="button secondary" href="/payslips/<%= p.PayslipId %>?print=1" id="print-view">Print view</a>
+      <a class="button secondary" href="/payslips/<%= p.PayslipId %>/export.csv" id="export-csv">Export CSV</a>
+    </div>
+  </div>
+  <p><strong>Acme Corporation</strong> - period <%= fmt.date(p.PeriodStart) %> to <%= fmt.date(p.PeriodEnd) %>, paid <%= fmt.date(p.PayDate) %>
+    <span class="badge <%= p.PayRunStatus.toLowerCase() %>"><%= p.PayRunStatus %></span></p>
+  <dl class="details">
+    <dt>Employee</dt><dd><%= p.EmployeeName %> (<%= p.EmployeeNo %>)</dd>
+    <dt>Job title</dt><dd><%= p.JobTitle %></dd>
+    <dt>Department</dt><dd><%= p.DepartmentName %></dd>
+    <dt>Pay basis</dt><dd><%= p.EmploymentType === 'H' ? fmt.money(p.HourlyRate) + ' per hour' : fmt.money(p.AnnualSalary) + ' per year' %></dd>
+    <% if (p.EmploymentType === 'H') { %><dt>Hours</dt><dd><%= fmt.number(p.RegularHours) %> regular, <%= fmt.number(p.OvertimeHours) %> overtime (x1.5)</dd><% } %>
+  </dl>
+  <table id="payslip-breakdown">
+    <tbody>
+      <tr><td>Gross pay</td><td class="num"><%= fmt.money(p.Gross) %></td></tr>
+      <tr><td>Income tax</td><td class="num"><%= fmt.money(-p.IncomeTax) %></td></tr>
+      <tr><td>Social contribution</td><td class="num"><%= fmt.money(-p.SocialContribution) %></td></tr>
+      <tr><td>Pension</td><td class="num"><%= fmt.money(-p.Pension) %></td></tr>
+      <tr><td>Other deductions</td><td class="num"><%= fmt.money(-p.OtherDeductions) %></td></tr>
+      <tr><td>Total deductions</td><td class="num"><%= fmt.money(-deductions) %></td></tr>
+      <tr class="total"><td>Net pay</td><td class="num" id="net-pay"><%= fmt.money(p.Net) %></td></tr>
+    </tbody>
+  </table>
+</article>
+<% if (print) { %><script>window.addEventListener('load', function () { window.print(); });</script><% } %>
+<%- include('partials/footer') %>

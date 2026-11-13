@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<h1>Pay runs</h1>
+<table id="payruns-table">
+  <thead><tr><th>Period</th><th>Pay date</th><th>Status</th><th class="num">Payslips</th><th class="num">Gross</th><th class="num">Net</th></tr></thead>
+  <tbody>
+    <% runs.forEach(function (r) { %>
+      <tr>
+        <td><a href="/payruns/<%= r.PayRunId %>"><%= fmt.date(r.PeriodStart) %> - <%= fmt.date(r.PeriodEnd) %></a></td>
+        <td><%= fmt.date(r.PayDate) %></td>
+        <td><span class="badge <%= r.Status.toLowerCase() %>"><%= r.Status %></span></td>
+        <td class="num"><%= r.PayslipCount %></td>
+        <td class="num"><%= fmt.money(r.TotalGross) %></td>
+        <td class="num"><%= fmt.money(r.TotalNet) %></td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+
+<% if (user.role === 'Admin') { %>
+<section class="panel">
+  <h2>Create pay run</h2>
+  <% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+  <form method="post" action="/payruns" class="toolbar" novalidate>
+    <label>Period start <input type="date" name="periodStart" value="<%= form.periodStart %>"></label>
+    <% if (errors.periodStart) { %><span class="error"><%= errors.periodStart %></span><% } %>
+    <label>Period end <input type="date" name="periodEnd" value="<%= form.periodEnd %>"></label>
+    <% if (errors.periodEnd) { %><span class="error"><%= errors.periodEnd %></span><% } %>
+    <label>Pay date <input type="date" name="payDate" value="<%= form.payDate %>"></label>
+    <% if (errors.payDate) { %><span class="error"><%= errors.payDate %></span><% } %>
+    <label>Notes <input name="notes" maxlength="500" value="<%= form.notes || '' %>"></label>
+    <button type="submit" id="create-payrun">Create</button>
+  </form>
+</section>
+<% } %>
+<%- include('../partials/footer') %>

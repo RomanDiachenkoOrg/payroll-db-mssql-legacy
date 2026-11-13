@@ -1,0 +1,39 @@
+<%- include('partials/header') %>
+<h1>Welcome, <%= user.name %></h1>
+<section class="cards" aria-label="Key figures">
+  <% if (user.role === 'Employee') { %>
+    <div class="card"><div class="label">My last net pay</div><div class="value" id="kpi-my-net"><%= kpi.MyLastNet != null ? fmt.money(kpi.MyLastNet) : '-' %></div></div>
+  <% } else { %>
+    <div class="card"><div class="label">Active headcount</div><div class="value" id="kpi-headcount"><%= kpi.Headcount %></div></div>
+    <div class="card"><div class="label">Last payroll (gross)</div><div class="value" id="kpi-last-payroll"><%= fmt.money(kpi.LastPayrollGross) %></div>
+      <div class="muted small">period ending <%= fmt.date(kpi.LastPayrollPeriodEnd) %></div></div>
+  <% } %>
+  <div class="card"><div class="label">Pending timesheets</div><div class="value" id="kpi-pending"><%= kpi.PendingTimesheets %></div></div>
+  <div class="card"><div class="label">Next pay date</div><div class="value" id="kpi-next-pay"><%= fmt.date(kpi.NextPayDate) %></div></div>
+</section>
+
+<% if (user.role !== 'Employee') { %>
+<div class="grid-2">
+  <section class="panel">
+    <h2>Payroll history (gross)</h2>
+    <div class="bar-chart" role="img" aria-label="Gross payroll of recent paid pay runs">
+      <% runs.forEach(function (r) { %>
+        <div class="bar" title="<%= fmt.money(r.TotalGross) %>">
+          <span class="fill" style="height: <%= Math.round(Number(r.TotalGross) / max * 100) %>%"></span>
+          <small><%= fmt.isoDate(r.PeriodEnd).slice(0, 7) %></small>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Headcount by department</h2>
+    <table>
+      <thead><tr><th>Department</th><th class="num">Active</th></tr></thead>
+      <tbody>
+        <% headcount.forEach(function (h) { %><tr><td><%= h.DepartmentName %></td><td class="num"><%= h.Headcount %></td></tr><% }) %>
+      </tbody>
+    </table>
+  </section>
+</div>
+<% } %>
+<%- include('partials/footer') %>

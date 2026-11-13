@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+<h1>Departments</h1>
+<table id="departments-table">
+  <thead><tr><th>Code</th><th>Name</th><th>Cost center</th><th class="num">Active employees</th><th></th></tr></thead>
+  <tbody>
+    <% departments.forEach(function (d) { %>
+      <tr>
+        <td><%= d.Code %></td><td><%= d.Name %></td><td><%= d.CostCenter %></td><td class="num"><%= d.ActiveEmployees %></td>
+        <td class="actions">
+          <a class="button small secondary" href="/departments?edit=<%= d.DepartmentId %>">Edit</a>
+          <form method="post" action="/departments/<%= d.DepartmentId %>/delete" data-confirm="Delete department <%= d.Name %>?">
+            <button type="submit" class="small danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+
+<section class="panel">
+  <h2><%= editing ? 'Edit ' + editing.Name : 'Add department' %></h2>
+  <form method="post" action="/departments" class="toolbar">
+    <input type="hidden" name="departmentId" value="<%= editing ? editing.DepartmentId : '' %>">
+    <label>Code <input name="code" maxlength="10" value="<%= editing ? editing.Code : '' %>" required></label>
+    <label>Name <input name="name" maxlength="100" value="<%= editing ? editing.Name : '' %>" required></label>
+    <label>Cost center <input name="costCenter" maxlength="20" value="<%= editing ? editing.CostCenter || '' : '' %>"></label>
+    <button type="submit" id="save-department">Save</button>
+    <% if (editing) { %><a href="/departments">Cancel</a><% } %>
+  </form>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,75 @@
+<%- include('../partials/header') %>
+<%
+  function link(over) {
+    var p = Object.assign({}, q, over);
+    return '/employees?search=' + encodeURIComponent(p.search) + '&department=' + p.department + '&status=' + p.status
+      + '&sort=' + p.sort + '&dir=' + p.dir + '&page=' + p.page;
+  }
+  function sortLink(col, label) {
+    var dir = q.sort === col && q.dir === 'ASC' ? 'DESC' : 'ASC';
+    var arrow = q.sort === col ? (q.dir === 'ASC' ? ' &#9650;' : ' &#9660;') : '';
+    return '<a href="' + link({ sort: col, dir: dir, page: 1 }) + '">' + label + arrow + '</a>';
+  }
+%>
+<div class="page-header">
+  <h1>Employees</h1>
+  <% if (user.role === 'Admin') { %><a class="button" href="/employees/new" id="new-employee">New employee</a><% } %>
+</div>
+
+<form method="get" action="/employees" class="toolbar" role="search">
+  <label>Search <input type="search" name="search" value="<%= q.search %>" placeholder="Name, email, number"></label>
+  <% if (user.role === 'Admin') { %>
+  <label>Department
+    <select name="department">
+      <option value="">All</option>
+      <% departments.forEach(function (d) { %>
+        <option value="<%= d.DepartmentId %>" <%= String(d.DepartmentId) === q.department ? 'selected' : '' %>><%= d.Name %></option>
+      <% }) %>
+    </select>
+  </label>
+  <% } %>
+  <label>Status
+    <select name="status">
+      <% ['Active', 'Inactive', 'All'].forEach(function (s) { %>
+        <option <%= s === q.status ? 'selected' : '' %>><%= s %></option>
+      <% }) %>
+    </select>
+  </label>
+  <input type="hidden" name="sort" value="<%= q.sort %>">
+  <input type="hidden" name="dir" value="<%= q.dir %>">
+  <button type="submit" class="secondary">Filter</button>
+</form>
+
+<table id="employees-table">
+  <thead><tr>
+    <th><%- sortLink('EmployeeNo', 'No.') %></th>
+    <th><%- sortLink('Name', 'Name') %></th>
+    <th><%- sortLink('Department', 'Department') %></th>
+    <th>Job title</th>
+    <th class="num">Pay</th>
+    <th><%- sortLink('HireDate', 'Hired') %></th>
+    <th>Status</th>
+  </tr></thead>
+  <tbody>
+    <% if (!rows.length) { %><tr><td colspan="7" class="muted">No employees match the filters.</td></tr><% } %>
+    <% rows.forEach(function (e) { %>
+      <tr>
+        <td><%= e.EmployeeNo %></td>
+        <td><a href="/employees/<%= e.EmployeeId %>"><%= e.FullName %></a><br><small class="muted"><%= e.Email %></small></td>
+        <td><%= e.DepartmentName %></td>
+        <td><%= e.JobTitle %></td>
+        <td class="num"><%= e.EmploymentType === 'H' ? fmt.money(e.HourlyRate) + '/h' : fmt.money(e.AnnualSalary) + '/yr' %></td>
+        <td><%= fmt.date(e.HireDate) %></td>
+        <td><span class="badge <%= e.IsActive ? 'active' : 'inactive' %>"><%= e.IsActive ? 'Active' : 'Inactive' %></span></td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+
+<nav class="pagination" aria-label="Pagination">
+  <span class="muted"><%= total %> employee(s)</span>
+  <% if (q.page > 1) { %><a href="<%= link({ page: q.page - 1 }) %>">Previous</a><% } %>
+  <span>Page <%= q.page %> of <%= pages %></span>
+  <% if (q.page < pages) { %><a href="<%= link({ page: q.page + 1 }) %>">Next</a><% } %>
+</nav>
+<%- include('../partials/footer') %>

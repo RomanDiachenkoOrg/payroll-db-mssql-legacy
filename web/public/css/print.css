@@ -1,0 +1,4 @@
+.topbar, .site-footer, .no-print, .actions, .toolbar, form { display: none !important; }
+body { background: #fff; font-size: 12px; }
+main { max-width: none; padding: 0; }
+.panel { border: 0; padding: 0; }

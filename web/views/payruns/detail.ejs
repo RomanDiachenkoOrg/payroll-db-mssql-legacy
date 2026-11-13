@@ -1,0 +1,64 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <h1>Pay run <%= fmt.date(run.PeriodStart) %> - <%= fmt.date(run.PeriodEnd) %>
+    <span class="badge <%= run.Status.toLowerCase() %>"><%= run.Status %></span></h1>
+  <a href="/payruns">All pay runs</a>
+</div>
+<section class="panel">
+  <dl class="details">
+    <dt>Pay date</dt><dd><%= fmt.date(run.PayDate) %></dd>
+    <dt>Notes</dt><dd><%= run.Notes %></dd>
+    <dt>Created</dt><dd><%= fmt.dateTime(run.CreatedAt) %> by <%= run.CreatedBy %></dd>
+    <% if (run.CalculatedAt) { %><dt>Calculated</dt><dd><%= fmt.dateTime(run.CalculatedAt) %></dd><% } %>
+    <% if (run.ApprovedAt) { %><dt>Approved</dt><dd><%= fmt.dateTime(run.ApprovedAt) %> by <%= run.ApprovedBy %></dd><% } %>
+    <% if (run.PaidAt) { %><dt>Paid</dt><dd><%= fmt.dateTime(run.PaidAt) %></dd><% } %>
+  </dl>
+  <% if (run.Status === 'Paid') { %><p class="alert info">This pay run is paid and locked.</p><% } %>
+  <div class="actions no-print">
+    <% if (user.role === 'Admin') { %>
+      <% if (run.Status === 'Draft' || run.Status === 'Calculated') { %>
+        <form method="post" action="/payruns/<%= run.PayRunId %>/calculate"><button type="submit" id="calculate"><%= run.Status === 'Draft' ? 'Calculate' : 'Recalculate' %></button></form>
+      <% } %>
+      <% if (run.Status === 'Calculated') { %>
+        <form method="post" action="/payruns/<%= run.PayRunId %>/approve" data-confirm="Approve this pay run?"><button type="submit" id="approve">Approve</button></form>
+      <% } %>
+      <% if (run.Status === 'Approved') { %>
+        <form method="post" action="/payruns/<%= run.PayRunId %>/pay" data-confirm="Mark as paid? The pay run will be locked."><button type="submit" id="mark-paid">Mark as paid</button></form>
+      <% } %>
+      <% if (run.Status === 'Draft' || run.Status === 'Calculated') { %>
+        <form method="post" action="/payruns/<%= run.PayRunId %>/delete" data-confirm="Delete this pay run?"><button type="submit" class="danger">Delete</button></form>
+      <% } %>
+    <% } %>
+    <% if (lines.length) { %><a class="button secondary" href="/payruns/<%= run.PayRunId %>/export.csv">Export CSV</a><% } %>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Payslips (<%= lines.length %>)</h2>
+  <% if (!lines.length) { %><p class="muted">Not calculated yet.</p><% } else { %>
+  <table id="payrun-lines">
+    <thead><tr><th>Employee</th><th>Department</th><th class="num">Hours (OT)</th><th class="num">Gross</th><th class="num">Tax</th>
+      <th class="num">Social</th><th class="num">Pension</th><th class="num">Other</th><th class="num">Net</th></tr></thead>
+    <tbody>
+      <% lines.forEach(function (l) { %>
+        <tr>
+          <td><a href="/payslips/<%= l.PayslipId %>"><%= l.EmployeeName %></a></td>
+          <td><%= l.DepartmentName %></td>
+          <td class="num"><%= l.EmploymentType === 'H' ? fmt.number(l.RegularHours) + ' (' + fmt.number(l.OvertimeHours) + ')' : '-' %></td>
+          <td class="num"><%= fmt.money(l.Gross) %></td>
+          <td class="num"><%= fmt.money(l.IncomeTax) %></td>
+          <td class="num"><%= fmt.money(l.SocialContribution) %></td>
+          <td class="num"><%= fmt.money(l.Pension) %></td>
+          <td class="num"><%= fmt.money(l.OtherDeductions) %></td>
+          <td class="num"><%= fmt.money(l.Net) %></td>
+        </tr>
+      <% }) %>
+      <tr class="total"><td colspan="3">Total</td>
+        <td class="num"><%= fmt.money(total('Gross')) %></td><td class="num"><%= fmt.money(total('IncomeTax')) %></td>
+        <td class="num"><%= fmt.money(total('SocialContribution')) %></td><td class="num"><%= fmt.money(total('Pension')) %></td>
+        <td class="num"><%= fmt.money(total('OtherDeductions')) %></td><td class="num"><%= fmt.money(total('Net')) %></td></tr>
+    </tbody>
+  </table>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

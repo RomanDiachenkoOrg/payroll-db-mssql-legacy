@@ -1,0 +1,64 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <h1><%= ts ? 'Timesheet - ' + ts.EmployeeName : 'New timesheet' %>
+    <% if (ts) { %><span class="badge <%= ts.Status.toLowerCase() %>"><%= ts.Status %></span><% } %></h1>
+  <a href="/timesheets">Back to timesheets</a>
+</div>
+<% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+<% if (ts && ts.Status === 'Rejected') { %><div class="alert error">Rejected: <%= ts.RejectReason %></div><% } %>
+
+<form method="post" action="/timesheets" class="panel" id="timesheet-form">
+  <div class="toolbar">
+    <% if (employees.length) { %>
+      <label>Employee
+        <select name="employeeId">
+          <% employees.forEach(function (e) { %>
+            <option value="<%= e.EmployeeId %>" <%= e.EmployeeId === employeeId ? 'selected' : '' %>><%= e.FullName %></option>
+          <% }) %>
+        </select>
+      </label>
+    <% } else if (ts) { %>
+      <input type="hidden" name="employeeId" value="<%= ts.EmployeeId %>">
+    <% } %>
+    <label>Week starting (Monday)
+      <input type="date" name="weekStart" value="<%= weekStart %>" <%= ts ? 'readonly' : '' %> required>
+    </label>
+  </div>
+  <table class="hours">
+    <thead><tr><% DAYS.forEach(function (d) { %><th class="num"><%= d %></th><% }) %><th class="num">Total</th></tr></thead>
+    <tbody><tr>
+      <% DAYS.forEach(function (d, i) { %>
+        <td class="num">
+          <label class="sr-only" for="h-<%= d %>"><%= d %> hours</label>
+          <input id="h-<%= d %>" name="<%= d.toLowerCase() %>" type="number" step="0.25" min="0" max="24" value="<%= hours[i] %>" <%= editable ? '' : 'disabled' %> class="hours-input">
+        </td>
+      <% }) %>
+      <td class="num"><strong id="total-hours"><%= fmt.number(hours.reduce(function (a, b) { return a + Number(b || 0); }, 0)) %></strong></td>
+    </tr></tbody>
+  </table>
+  <div class="field">
+    <label for="notes">Notes</label>
+    <textarea id="notes" name="notes" rows="2" maxlength="500" <%= editable ? '' : 'disabled' %>><%= notes %></textarea>
+  </div>
+  <% if (editable) { %>
+  <div class="form-actions">
+    <button type="submit" name="action" value="save" class="secondary" id="save-draft">Save draft</button>
+    <button type="submit" name="action" value="submit" id="submit-timesheet">Submit for approval</button>
+  </div>
+  <% } %>
+</form>
+
+<% if (review) { %>
+<section class="panel" id="reject">
+  <h2>Decision</h2>
+  <form method="post" action="/timesheets/<%= ts.TimesheetId %>/decide" class="toolbar">
+    <button type="submit" name="decision" value="Approve" id="approve-timesheet">Approve</button>
+  </form>
+  <form method="post" action="/timesheets/<%= ts.TimesheetId %>/decide" class="toolbar">
+    <label>Reason for rejection <input name="reason" maxlength="500" required></label>
+    <button type="submit" name="decision" value="Reject" class="danger" id="reject-timesheet">Reject</button>
+  </form>
+</section>
+<% } %>
+<% if (ts && ts.DecidedBy) { %><p class="muted">Decided by <%= ts.DecidedBy %> on <%= fmt.dateTime(ts.DecidedAt) %></p><% } %>
+<%- include('../partials/footer') %>

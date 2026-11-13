@@ -1,0 +1,64 @@
+<%- include('../partials/header') %>
+<h1><%= title %></h1>
+<% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+<form method="post" action="<%= employeeId ? '/employees/' + employeeId : '/employees' %>" class="panel form-grid" novalidate id="employee-form">
+  <div class="field">
+    <label for="firstName">First name *</label>
+    <input id="firstName" name="firstName" maxlength="60" value="<%= form.firstName || '' %>">
+    <% if (errors.firstName) { %><span class="error"><%= errors.firstName %></span><% } %>
+  </div>
+  <div class="field">
+    <label for="lastName">Last name *</label>
+    <input id="lastName" name="lastName" maxlength="60" value="<%= form.lastName || '' %>">
+    <% if (errors.lastName) { %><span class="error"><%= errors.lastName %></span><% } %>
+  </div>
+  <div class="field">
+    <label for="email">Email *</label>
+    <input id="email" name="email" type="email" value="<%= form.email || '' %>">
+    <% if (errors.email) { %><span class="error"><%= errors.email %></span><% } %>
+  </div>
+  <div class="field">
+    <label for="phone">Phone</label>
+    <input id="phone" name="phone" value="<%= form.phone || '' %>">
+  </div>
+  <div class="field">
+    <label for="departmentId">Department *</label>
+    <select id="departmentId" name="departmentId">
+      <option value="">Select...</option>
+      <% departments.forEach(function (d) { %>
+        <option value="<%= d.DepartmentId %>" <%= String(d.DepartmentId) === String(form.departmentId) ? 'selected' : '' %>><%= d.Name %></option>
+      <% }) %>
+    </select>
+    <% if (errors.departmentId) { %><span class="error"><%= errors.departmentId %></span><% } %>
+  </div>
+  <div class="field">
+    <label for="jobTitle">Job title</label>
+    <input id="jobTitle" name="jobTitle" maxlength="100" value="<%= form.jobTitle || '' %>">
+  </div>
+  <div class="field">
+    <label for="employmentType">Employment type *</label>
+    <select id="employmentType" name="employmentType">
+      <option value="S" <%= form.employmentType === 'S' ? 'selected' : '' %>>Salaried (annual salary)</option>
+      <option value="H" <%= form.employmentType === 'H' ? 'selected' : '' %>>Hourly (hourly rate)</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="payAmount">Annual salary / hourly rate (USD) *</label>
+    <input id="payAmount" name="payAmount" type="number" step="0.01" min="0" value="<%= form.payAmount != null ? form.payAmount : '' %>">
+    <% if (errors.payAmount) { %><span class="error"><%= errors.payAmount %></span><% } %>
+  </div>
+  <div class="field">
+    <label for="hireDate">Hire date *</label>
+    <input id="hireDate" name="hireDate" type="date" value="<%= form.hireDate || '' %>">
+    <% if (errors.hireDate) { %><span class="error"><%= errors.hireDate %></span><% } %>
+  </div>
+  <div class="field checkbox">
+    <input id="pensionOptIn" name="pensionOptIn" type="checkbox" <%= form.pensionOptIn ? 'checked' : '' %>>
+    <label for="pensionOptIn">Pension scheme (3% of gross)</label>
+  </div>
+  <div class="form-actions">
+    <a class="button secondary" href="<%= employeeId ? '/employees/' + employeeId : '/employees' %>">Cancel</a>
+    <button type="submit" id="save-employee">Save</button>
+  </div>
+</form>
+<%- include('../partials/footer') %>

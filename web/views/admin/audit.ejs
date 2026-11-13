@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+<h1>Audit log</h1>
+<form method="get" action="/admin/audit" class="toolbar">
+  <label>Table
+    <select name="table">
+      <option value="">All</option>
+      <% ['tblEmployee', 'tblDepartment', 'tblUser', 'Timesheet', 'PayRun', 'TaxBracket'].forEach(function (t) { %>
+        <option <%= t === q.table ? 'selected' : '' %>><%= t %></option>
+      <% }) %>
+    </select>
+  </label>
+  <label>Action
+    <select name="action">
+      <option value="">Any</option>
+      <% ['INSERT', 'UPDATE', 'DELETE'].forEach(function (a) { %><option <%= a === q.action ? 'selected' : '' %>><%= a %></option><% }) %>
+    </select>
+  </label>
+  <label>User <input name="user" value="<%= q.user %>"></label>
+  <label>Since <input type="date" name="from" value="<%= q.from %>"></label>
+  <button type="submit" class="secondary">Filter</button>
+</form>
+<table id="audit-table">
+  <thead><tr><th>When</th><th>User</th><th>Action</th><th>Table</th><th>Record</th><th>Details</th></tr></thead>
+  <tbody>
+    <% if (!rows.length) { %><tr><td colspan="6" class="muted">No entries.</td></tr><% } %>
+    <% rows.forEach(function (r) { %>
+      <tr><td><%= fmt.dateTime(r.OccurredAt) %></td><td><%= r.UserName %></td><td><%= r.Action %></td>
+          <td><%= r.TableName %></td><td><%= r.RecordId %></td><td class="small"><%= r.Details %></td></tr>
+    <% }) %>
+  </tbody>
+</table>
+<p class="muted small">Showing the latest 200 entries.</p>
+<%- include('../partials/footer') %>

@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<div class="page-header">
+  <h1>Timesheets</h1>
+  <% if (user.employeeId || user.role === 'Admin') { %><a class="button" href="/timesheets/new" id="new-timesheet">New timesheet</a><% } %>
+</div>
+<form method="get" class="toolbar">
+  <label>Status
+    <select name="status" onchange="this.form.submit()">
+      <option value="">All</option>
+      <% ['Draft', 'Submitted', 'Approved', 'Rejected'].forEach(function (s) { %>
+        <option <%= s === status ? 'selected' : '' %>><%= s %></option>
+      <% }) %>
+    </select>
+  </label>
+  <noscript><button type="submit">Filter</button></noscript>
+</form>
+<table id="timesheets-table">
+  <thead><tr><th>Employee</th><th>Department</th><th>Week</th><th class="num">Hours</th><th>Status</th><th>Notes</th><th></th></tr></thead>
+  <tbody>
+    <% if (!rows.length) { %><tr><td colspan="7" class="muted">No timesheets.</td></tr><% } %>
+    <% rows.forEach(function (t) { %>
+      <tr>
+        <td><%= t.EmployeeName %></td>
+        <td><%= t.DepartmentName %></td>
+        <td><a href="/timesheets/<%= t.TimesheetId %>"><%= fmt.date(t.WeekStart) %> - <%= fmt.date(t.WeekEnd) %></a></td>
+        <td class="num"><%= fmt.number(t.TotalHours) %></td>
+        <td><span class="badge <%= t.Status.toLowerCase() %>"><%= t.Status %></span></td>
+        <td><%= t.Status === 'Rejected' ? t.RejectReason : '' %></td>
+        <td>
+          <% if (canReview(t)) { %>
+            <form method="post" action="/timesheets/<%= t.TimesheetId %>/decide" class="inline">
+              <input type="hidden" name="returnTo" value="list">
+              <button type="submit" name="decision" value="Approve" class="small">Approve</button>
+            </form>
+            <a class="button small danger" href="/timesheets/<%= t.TimesheetId %>#reject">Reject</a>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+<%- include('../partials/footer') %>

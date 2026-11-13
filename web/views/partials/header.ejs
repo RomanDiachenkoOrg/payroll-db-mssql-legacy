@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> - Acme Payroll</title>
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/print.css" media="print">
+</head>
+<body>
+<% if (user) { %>
+  <header class="topbar">
+    <a class="brand" href="/">Acme Payroll</a>
+    <nav aria-label="Main navigation">
+      <% menu.forEach(function (m) { %>
+        <a href="<%= m.href %>" class="<%= (m.href === '/' ? path === '/' : path.indexOf(m.href) === 0) ? 'active' : '' %>"><%= m.label %></a>
+      <% }) %>
+      <% if (user.employeeId) { %><a href="/employees/<%= user.employeeId %>">My profile</a><% } %>
+    </nav>
+    <form method="post" action="/logout" class="user-box">
+      <span><%= user.name %> (<%= user.role %>)</span>
+      <button type="submit" class="link-button" id="logout">Log out</button>
+    </form>
+  </header>
+<% } %>
+<main>
+<% if (flash) { %>
+  <div class="alert <%= flash.type %>" role="<%= flash.type === 'error' ? 'alert' : 'status' %>"><%= flash.message %></div>
+<% } %>

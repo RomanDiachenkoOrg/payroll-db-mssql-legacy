@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+<h1>Payroll cost by department</h1>
+<form method="get" action="/reports" class="toolbar">
+  <label>From <input type="date" name="from" value="<%= q.from %>" required></label>
+  <label>To <input type="date" name="to" value="<%= q.to %>" required></label>
+  <button type="submit" class="secondary">Run report</button>
+  <a class="button" id="export-report" href="/reports/export.csv?from=<%= q.from %>&to=<%= q.to %>">Export CSV</a>
+</form>
+<% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+<p class="muted">Approved and paid pay runs whose period lies within the selected range.</p>
+<table id="report-table">
+  <thead><tr><% COLUMNS.forEach(function (c, i) { %><th class="<%= i ? 'num' : '' %>"><%= c.label %></th><% }) %></tr></thead>
+  <tbody>
+    <% if (!rows.length) { %><tr><td colspan="<%= COLUMNS.length %>" class="muted">No payroll data for this period.</td></tr><% } %>
+    <% rows.forEach(function (r) { %>
+      <tr>
+        <td><%= r.DepartmentName %></td><td class="num"><%= r.Employees %></td><td class="num"><%= r.Payslips %></td>
+        <td class="num"><%= fmt.money(r.Gross) %></td><td class="num"><%= fmt.money(r.IncomeTax) %></td>
+        <td class="num"><%= fmt.money(r.SocialContribution) %></td><td class="num"><%= fmt.money(r.Pension) %></td>
+        <td class="num"><%= fmt.money(r.OtherDeductions) %></td><td class="num"><%= fmt.money(r.Net) %></td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+<%- include('partials/footer') %>
