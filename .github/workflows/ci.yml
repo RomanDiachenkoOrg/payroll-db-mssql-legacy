@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2019-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Payr0ll!Ci2019
+          MSSQL_PID: Developer
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'Payr0ll!Ci2019' -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      DB_HOST: localhost
+      DB_PORT: 1433
+      DB_USER: sa
+      DB_PASSWORD: Payr0ll!Ci2019
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Apply database scripts
+        run: |
+          docker run --rm --network host \
+            -e DB_HOST=localhost -e MSSQL_SA_PASSWORD="$DB_PASSWORD" \
+            -v "$PWD/database:/database:ro" \
+            --entrypoint /bin/bash mcr.microsoft.com/mssql/server:2019-latest /database/init/run-scripts.sh
+
+      - name: Install
+        working-directory: web
+        run: npm ci
+
+      - name: Unit tests
+        working-directory: web
+        run: npm test
+
+      - name: Database tests
+        working-directory: web
+        run: npm run test:db
+
+      - name: Smoke test web app
+        working-directory: web
+        run: |
+          node src/server.js &
+          for i in $(seq 1 20); do curl -sf http://localhost:3000/login > /dev/null && break; sleep 1; done
+          curl -sf http://localhost:3000/login | grep -q "Sign in"
+          curl -s -c cookies.txt -o /dev/null -w "%{http_code}" -X POST http://localhost:3000/login \
+            -d "email=admin@acme.test&password=Passw0rd!" | grep -q 302
+          curl -sf -b cookies.txt http://localhost:3000/payruns | grep -q "Pay runs"
