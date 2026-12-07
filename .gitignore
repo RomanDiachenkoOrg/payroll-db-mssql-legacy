@@ -6,3 +6,6 @@ cookies.txt
 Thumbs.db
 .vscode/
 .idea/
+
+# qualinaut: local state and secrets
+.qlt/
